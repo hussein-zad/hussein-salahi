@@ -170,7 +170,12 @@
 
     loadBytes(id)
       .then(function (bytes) {
-        return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+        return pdfjsLib.getDocument({
+          data: bytes,
+          disableFontFace: true,
+          useSystemFonts: true,
+          isEvalSupported: false
+        }).promise;
       })
       .then(function (doc) {
         DOC = doc;
