@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المكتبة — صلاتي حياتي</title>
+<style>
+  :root{
+    --bg:#0C1A18; --card:#122622; --card2:#16302B; --line:#1F3D37;
+    --gold:#D9B45B; --gold2:#F0D08A; --txt:#EAF3F0; --dim:#9DB4AE;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,"Segoe UI",Roboto,"Noto Naskh Arabic",Tahoma,sans-serif}
+  body{padding:14px 14px 28px}
+  a{color:inherit;text-decoration:none}
+  .top{display:flex;align-items:center;gap:10px;margin:2px 0 14px}
+  .top .back{width:38px;height:38px;border-radius:12px;background:var(--card);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font-size:20px;color:var(--gold2);flex:0 0 auto}
+  .top h1{font-size:19px;margin:0;font-weight:800}
+  .top .sub{font-size:12px;color:var(--dim);margin-top:3px}
+  .grp{font-size:13px;color:var(--gold);margin:16px 4px 8px;font-weight:700}
+  .book{display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .book .ic{width:42px;height:52px;border-radius:8px;flex:0 0 auto;
+    background:linear-gradient(160deg,#1C3B34,#0F221E);border:1px solid #2A4A43;
+    display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:18px}
+  .book .t{font-size:15px;font-weight:700;line-height:1.45}
+  .book .m{font-size:12px;color:var(--dim);margin-top:4px}
+  .book .chev{color:var(--gold);font-size:20px;margin-inline-start:auto}
+  /* reader */
+  #reader{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:9}
+  #reader.on{display:flex}
+  .bar{display:flex;align-items:center;gap:8px;padding:10px 12px;
+    background:var(--card);border-bottom:1px solid var(--line);flex:0 0 auto}
+  .bar .ttl{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
+    white-space:nowrap;flex:1}
+  .bar button{background:var(--card2);border:1px solid var(--line);color:var(--gold2);
+    border-radius:10px;min-width:36px;height:34px;font-size:15px;font-family:inherit}
+  .bar button:disabled{opacity:.35}
+  .bar .pg{font-size:12px;color:var(--dim);min-width:56px;text-align:center}
+  #stage{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;text-align:center}
+  #cv{max-width:100%;background:#fff;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+  #msg{padding:40px 18px;text-align:center;color:var(--dim);font-size:14px;line-height:1.8}
+  .night #stage{background:#0a0f0e}
+  .night #cv{filter:invert(.92) hue-rotate(180deg)}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <a class="back" href="index.html">›</a>
+  <div>
+    <h1>المكتبة</h1>
+    <div class="sub">عشرة كتب تُقرأ بدون إنترنت</div>
+  </div>
+</div>
+
+<div id="list"></div>
+
+<div id="reader">
+  <div class="bar">
+    <button id="bClose" title="رجوع">✕</button>
+    <button id="bPrev" title="السابق">‹</button>
+    <div class="pg"><span id="pgNow">1</span> / <span id="pgAll">1</span></div>
+    <button id="bNext" title="التالي">›</button>
+    <button id="bZoomOut">−</button>
+    <button id="bZoomIn">+</button>
+    <button id="bNight">☾</button>
+  </div>
+  <div id="stage"><div id="msg">جاري التحميل…</div><canvas id="cv" hidden></canvas></div>
+</div>
+
+<script src="js/pdf.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var BOOKS = [
+    { id:"mushaf-baqarah", t:"مصحف التهجد — سورة البقرة", p:17,  g:"مصحف" },
+    { id:"adiya-nabi",     t:"جوامع من أدعية النبي ﷺ وتعوذاته", p:4, g:"أدعية وأذكار" },
+    { id:"amal-manasik",   t:"أعمال مناسك العمرة", p:10, g:"مناسك" },
+    { id:"sifat-alomrah",  t:"صفة العمرة", p:37, g:"مناسك" },
+    { id:"manasik-hajj",   t:"مناسك الحج والعمرة", p:62, g:"مناسك" },
+    { id:"tuhfat-al-kiram",t:"تحفة الكرام في مناسك العمرة والحج", p:241, g:"مناسك" },
+    { id:"la-yasa",        t:"لا يأس", p:157, g:"نفسي" },
+    { id:"kayfa-tunmi",    t:"كيف تنمي عقلك من منظور نفسي", p:42, g:"نفسي" },
+    { id:"khawatir",       t:"خواطر ورسائل نفسية", p:23, g:"نفسي" },
+    { id:"talaq",          t:"دراسة حول ظاهرة الطلاق في المجتمع المصري", p:14, g:"نفسي" }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var list = $("list"), reader = $("reader"), cv = $("cv"), msg = $("msg"),
+      stage = $("stage"), pgNow = $("pgNow"), pgAll = $("pgAll"),
+      bPrev = $("bPrev"), bNext = $("bNext");
+
+  /* ---------- shelf ---------- */
+  var order = [], last = null;
+  BOOKS.forEach(function (b) { if (order.indexOf(b.g) < 0) order.push(b.g); });
+  var html = "";
+  order.forEach(function (g) {
+    html += '<div class="grp">' + g + '</div>';
+    BOOKS.filter(function (b) { return b.g === g; }).forEach(function (b) {
+      html += '<a class="book" data-id="' + b.id + '">'
+            +   '<div class="ic">▤</div>'
+            +   '<div><div class="t">' + b.t + '</div>'
+            +   '<div class="m">' + b.p + ' صفحة</div></div>'
+            +   '<div class="chev">‹</div>'
+            + '</a>';
+    });
+  });
+  list.innerHTML = html;
+  list.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest(".book") : null;
+    if (!a) return;
+    open(a.getAttribute("data-id"));
+  });
+
+  /* ---------- pdf.js ---------- */
+  if (window.pdfjsLib) {
+    try { pdfjsLib.GlobalWorkerOptions.workerSrc = "js/pdf.worker.min.js"; } catch (e) {}
+  }
+
+  var DOC = null, cur = 0, zoom = 1, busy = false;
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64), n = bin.length, out = new Uint8Array(n);
+    for (var i = 0; i < n; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function loadBytes(id) {
+    // داخل التطبيق: الجسر المحلي يقرأ الملف من داخل الـAPK
+    if (window.ZadNative && window.ZadNative.bookSize) {
+      try {
+        var size = window.ZadNative.bookSize(id) | 0;
+        if (size < 1000) return Promise.reject(new Error("ملف الكتاب غير موجود"));
+        var CH = 384 * 1024, off = 0, parts = [], total = 0;
+        while (off < size) {
+          var chunk = window.ZadNative.bookChunk(id, off, Math.min(CH, size - off));
+          if (!chunk) break;
+          var arr = b64ToBytes(chunk);
+          parts.push(arr); total += arr.length; off += CH;
+        }
+        var all = new Uint8Array(total), pos = 0;
+        for (var k = 0; k < parts.length; k++) { all.set(parts[k], pos); pos += parts[k].length; }
+        return Promise.resolve(all);
+      } catch (e) { /* نكمل بالتحميل من الموقع */ }
+    }
+    // على الموقع
+    return fetch("../books/" + id + ".pdf").then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.arrayBuffer();
+    }).then(function (buf) { return new Uint8Array(buf); });
+  }
+
+  function open(id) {
+    var b = null;
+    for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) b = BOOKS[i];
+    if (!b) return;
+    last = b;
+    reader.className = "on";
+    cv.hidden = true;
+    msg.hidden = false;
+    msg.textContent = "جاري التحميل…";
+    pgNow.textContent = "1"; pgAll.textContent = b.p;
+    cur = 0; zoom = 1; DOC = null; busy = true;
+    bPrev.disabled = bNext.disabled = true;
+
+    loadBytes(id)
+      .then(function (bytes) {
+        return pdfjsLib.getDocument({ data: bytes, isEvalSupported: false }).promise;
+      })
+      .then(function (doc) {
+        DOC = doc;
+        pgAll.textContent = doc.numPages;
+        busy = false;
+        msg.hidden = true;
+        cv.hidden = false;
+        render(1);
+      })
+      .catch(function (err) {
+        busy = false;
+        msg.hidden = false;
+        cv.hidden = true;
+        msg.textContent = "مش قادر أفتح الكتاب ده.\n" + (err && err.message ? err.message : "");
+      });
+  }
+
+  function render(n) {
+    if (!DOC || busy) return;
+    if (n < 1) n = 1;
+    if (n > DOC.numPages) n = DOC.numPages;
+    cur = n; busy = true;
+    bPrev.disabled = true; bNext.disabled = true;
+    DOC.getPage(n).then(function (page) {
+      var base = page.getViewport({ scale: 1 });
+      var avail = Math.max(280, stage.clientWidth - 16);
+      var fit = avail / base.width;
+      var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      var vp = page.getViewport({ scale: fit * zoom * dpr });
+      var ctx = cv.getContext("2d");
+      cv.width = Math.floor(vp.width);
+      cv.height = Math.floor(vp.height);
+      cv.style.width = Math.floor(vp.width / dpr) + "px";
+      cv.style.height = "auto";
+      return page.render({ canvasContext: ctx, viewport: vp }).promise;
+    }).then(function () {
+      busy = false;
+      pgNow.textContent = cur;
+      bPrev.disabled = cur <= 1;
+      bNext.disabled = cur >= DOC.numPages;
+      stage.scrollTop = 0;
+    }).catch(function () {
+      busy = false;
+      bPrev.disabled = cur <= 1;
+      bNext.disabled = cur >= DOC.numPages;
+    });
+  }
+
+  bPrev.onclick = function () { render(cur - 1); };
+  bNext.onclick = function () { render(cur + 1); };
+  $("bZoomIn").onclick = function () { zoom = Math.min(3, zoom + 0.25); render(cur); };
+  $("bZoomOut").onclick = function () { zoom = Math.max(0.6, zoom - 0.25); render(cur); };
+  $("bNight").onclick = function () { document.body.classList.toggle("night"); };
+  $("bClose").onclick = function () {
+    reader.className = "";
+    DOC = null;
+  };
+
+  var sx = 0;
+  stage.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener("touchend", function (e) {
+    var dx = (e.changedTouches[0].clientX - sx);
+    if (Math.abs(dx) < 60) return;
+    render(dx > 0 ? cur - 1 : cur + 1);
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
