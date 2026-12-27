@@ -223,12 +223,23 @@ function qiblaFor(lat,lon){
 
 /* ---------- واجهة ---------- */
 function two(n){ return (n<10?"0":"")+n; }
-function hhmm(ms){ var d=new Date(ms); return two(d.getHours())+":"+two(d.getMinutes()); }
+function hhmm(ms){ var d=new Date(Math.round(ms/60000)*60000); return two(d.getHours())+":"+two(d.getMinutes()); }
+function unit(n,one,two_,few,many){
+  if(n===1) return one;
+  if(n===2) return two_;
+  if(n>=3&&n<=10) return few;
+  return many;
+}
 function fmtLeft(ms){
   var s=Math.max(0,Math.floor(ms/1000));
   var h=Math.floor(s/3600), m=Math.floor((s%3600)/60);
-  if(h>0) return "باقي "+h+" ساعة"+(m>0?" و"+m+" دقيقة":"");
-  if(m>0) return "باقي "+m+" دقيقة";
+  if(h>0){
+    var hs=unit(h,"ساعة","ساعتين","ساعات","ساعة");
+    if(m===0) return "باقي "+h+" "+hs;
+    var ms_=unit(m,"دقيقة","دقيقتين","دقايق","دقيقة");
+    return "باقي "+h+" "+hs+" و"+m+" "+ms_;
+  }
+  if(m>0) return "باقي "+m+" "+unit(m,"دقيقة","دقيقتين","دقايق","دقيقة");
   return "باقي أقل من دقيقة";
 }
 function getTimes(y,m,d){
@@ -239,7 +250,8 @@ function render(){
   var now=new Date();
   var ep=getTimes(now.getFullYear(),now.getMonth()+1,now.getDate());
   todayEpochs=ep;
-  document.getElementById("today").textContent=now.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+  try{ document.getElementById("today").textContent=now.toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}); }
+  catch(e){ document.getElementById("today").textContent=now.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}); }
 
   /* الصلاة القادمة */
   var nx=-1,nxT=Infinity;
