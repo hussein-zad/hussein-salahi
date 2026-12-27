@@ -21,7 +21,9 @@
     display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;transition:opacity .5s}
   #splash .arch{width:96px;height:96px;border:2px solid var(--gold);border-radius:48px 48px 12px 12px;
     display:flex;align-items:center;justify-content:center;margin-bottom:18px}
-  #splash .arch span{font-size:38px;color:var(--gold)}
+  #splash .arch{position:relative}
+  #splash .moon{width:30px;height:30px;border-radius:50%;background:var(--gold);position:relative;overflow:hidden}
+  #splash .moon:after{content:"";position:absolute;width:28px;height:28px;border-radius:50%;background:#12302A;top:-7px;left:9px}
   #splash h1{font-size:22px;margin:0 0 8px;font-weight:700;letter-spacing:0}
   #splash p{font-size:14px;color:var(--dim);margin:0}
   #splash .app{margin-top:26px;font-size:15px;color:var(--gold2)}
@@ -79,7 +81,7 @@
 <body>
 
 <div id="splash">
-  <div class="arch"><span>﷽</span></div>
+  <div class="arch"><div class="moon"></div></div>
   <h1>أ. حسين أيمن محمد</h1>
   <p>أخصائي نفسي إكلينيكي — مدرب ومحاضر</p>
   <div class="app">صلاتي حياتي</div>
@@ -116,10 +118,10 @@
       <svg width="196" height="196" viewBox="0 0 200 200" id="dial">
         <circle cx="100" cy="100" r="92" fill="#0E2320" stroke="#1E4038" stroke-width="2"/>
         <g id="ticks"></g>
-        <text x="100" y="26" fill="#9FB8B0" font-size="13" text-anchor="middle" font-family="sans-serif">ش</text>
-        <text x="100" y="186" fill="#9FB8B0" font-size="13" text-anchor="middle" font-family="sans-serif">ج</text>
-        <text x="14" y="105" fill="#9FB8B0" font-size="13" text-anchor="middle" font-family="sans-serif">غ</text>
-        <text x="186" y="105" fill="#9FB8B0" font-size="13" text-anchor="middle" font-family="sans-serif">ق</text>
+        <text x="100" y="22" fill="#9FB8B0" font-size="11" text-anchor="middle" font-family="sans-serif">شمال</text>
+        <text x="100" y="190" fill="#9FB8B0" font-size="11" text-anchor="middle" font-family="sans-serif">جنوب</text>
+        <text x="24" y="104" fill="#9FB8B0" font-size="11" text-anchor="middle" font-family="sans-serif">غرب</text>
+        <text x="176" y="104" fill="#9FB8B0" font-size="11" text-anchor="middle" font-family="sans-serif">شرق</text>
         <g id="needle">
           <polygon points="100,26 92,96 108,96" fill="#D8B45A"/>
           <polygon points="100,174 92,104 108,104" fill="#2A4A42"/>
