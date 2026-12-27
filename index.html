@@ -95,7 +95,7 @@
 
   <section class="card dlcard">
     <div style="font-size:14px;font-weight:700;text-align:center">التطبيق على الموبايل</div>
-    <a href="salahi-1.0.apk" download>نزّل التطبيق (APK)</a>
+    <a href="salahi-1.1.apk" download>نزّل التطبيق (APK)</a>
     <div class="n">الأذان والتنبيه كل ثلث ساعة بيشتغلوا في التطبيق بعد التثبيت.<br>الصفحة اللي أنت فيها بتحسب المواقيت بس.</div>
   </section>
 
@@ -142,9 +142,10 @@
       <div class="sw on" id="swAdhan"><i></i></div>
     </div>
     <div class="set nativeOnly">
-      <div>تنبيه كل ثلث ساعة بباقي الوقت</div>
+      <div>تنبيه كل ثلث ساعة بالصوت</div>
       <div class="sw on" id="swRemind"><i></i></div>
     </div>
+    <button class="btn nativeOnly" id="btnVoice">جرّب صوت التنبيه</button>
     <button class="btn nativeOnly" id="btnTest">جرّب صوت الأذان</button>
     <button class="btn nativeOnly" id="btnStop">إيقاف الصوت</button>
     <button class="btn nativeOnly" id="btnBattery">ظبط البطارية عشان التنبيهات تشتغل</button>
@@ -153,7 +154,8 @@
   <footer>
     المواقيت محسوبة على الجهاز بدون إنترنت<br>
     طريقة الحساب: الهيئة المصرية العامة للمساحة — العصر على مذهب الجمهور<br>
-    الأذان بصوت المؤذن عاقب عزيز — تسجيل حرّ من ويكيميديا كومنز (CC0)
+    الأذان بصوت المؤذن عاقب عزيز — تسجيل حرّ من ويكيميديا كومنز (CC0)<br>
+    صوت التنبيه مسجّل بصوت عربي واضح وجوّه التطبيق، بيشتغل بدون إنترنت
   </footer>
 </div>
 
@@ -328,10 +330,14 @@ function boot(){
     state.remind=!state.remind; setSwitch(this,state.remind);
     if(window.N&&window.N.setRemind) window.N.setRemind(state.remind);
   };
+  document.getElementById("btnVoice").onclick=function(){
+    if(window.N&&window.N.testVoice) window.N.testVoice();
+  };
   document.getElementById("btnTest").onclick=function(){
     if(window.N&&window.N.playAdhan) window.N.playAdhan();
   };
   document.getElementById("btnStop").onclick=function(){
+    if(window.N&&window.N.stopVoice) window.N.stopVoice();
     if(window.N&&window.N.stopAdhan) window.N.stopAdhan();
   };
   document.getElementById("btnBattery").onclick=function(){
