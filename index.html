@@ -118,7 +118,7 @@
 
   <section class="card dlcard">
     <div style="font-size:14px;font-weight:700;text-align:center">التطبيق على الموبايل</div>
-    <a href="salahi-2.1-final.apk" download>نزّل التطبيق (APK)</a>
+    <a href="salahi-2.2-final.apk" download>نزّل التطبيق (APK)</a>
     <div class="n">الأذان والتنبيه كل ثلث ساعة بيشتغلوا في التطبيق بعد التثبيت.<br>الصفحة اللي أنت فيها بتحسب المواقيت بس.</div>
   </section>
 
@@ -494,6 +494,15 @@ function refreshArm(){
         extra=" • آخر تنبيه اشتغل "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
       }
       if(p.remind===false) extra+=" • التذكير كل ثلث ساعة مقفول";
+      if(p.diagAt>0){
+        var names={alarm_fired:"المنبه رنّ",adhan_service_start:"الأذان بدأ",adhan_playing:"الأذان شغال",
+                   adhan_done:"الأذان خلص",adhan_switch_off:"مفتاح الأذان مقفول",fgs_fallback:"تشغيل بديل",
+                   fail:"فشل"};
+        var dn=names[p.diag]||p.diag;
+        var dd=new Date(p.diagAt);
+        extra+=" • آخر محاولة: "+dn+" "+("0"+dd.getHours()).slice(-2)+":"+("0"+dd.getMinutes()).slice(-2);
+        if(p.diag==="fail"&&p.diagExtra) extra+=" ("+p.diagExtra+")";
+      }
       var at=new Date(p.next);
       var hh=("0"+at.getHours()).slice(-2)+":"+("0"+at.getMinutes()).slice(-2);
       st.textContent=(n?"فيه حاجة ناقصة — ":"تمام — ")+"الأذان الجاي "+p.nextName+" الساعة "+hh+" (بعد "+(h?h+" س ":"")+m+" د)"+extra;
