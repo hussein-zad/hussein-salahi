@@ -118,7 +118,7 @@
 
   <section class="card dlcard">
     <div style="font-size:14px;font-weight:700;text-align:center">التطبيق على الموبايل</div>
-    <a href="salahi-2.0.apk" download>نزّل التطبيق (APK)</a>
+    <a href="salahi-2.1-final.apk" download>نزّل التطبيق (APK)</a>
     <div class="n">الأذان والتنبيه كل ثلث ساعة بيشتغلوا في التطبيق بعد التثبيت.<br>الصفحة اللي أنت فيها بتحسب المواقيت بس.</div>
   </section>
 
@@ -203,7 +203,10 @@
     <button class="btn nativeOnly" id="btnTest">جرّب صوت الأذان</button>
     <button class="btn nativeOnly" id="btnStop">إيقاف الصوت</button>
     <button class="btn nativeOnly" id="btnAlarmTest">جرّب الأذان بعد دقيقة (تجربة كاملة)</button>
-    <button class="btn nativeOnly" id="btnBattery">ظبط البطارية عشان التنبيهات تشتغل</button>
+    <button class="btn nativeOnly" id="btnBattery">استثني التطبيق من توفير البطارية</button>
+    <div class="hint nativeOnly" style="margin-top:6px">توفير البطارية بيأجّل المنبهات أو بيمنعها — الاستثناء بيخلي الأذان يرنّ في وقته.</div>
+    <button class="btn nativeOnly" id="btnAutostart">فعّل التشغيل التلقائي</button>
+    <div class="hint nativeOnly" style="margin-top:6px">شاومي وسامسونج وأوبو بيمنعوا التطبيق إنه يرجع لوحده بعد ما النظام يقفله — التشغيل التلقائي بيحل ده.</div>
   </section>
 
   <section class="card">
@@ -426,6 +429,9 @@ function boot(){
   document.getElementById("btnBattery").onclick=function(){
     if(window.N&&window.N.batteryHelp) window.N.batteryHelp();
   };
+  document.getElementById("btnAutostart").onclick=function(){
+    if(window.N&&window.N.autostartHelp) window.N.autostartHelp();
+  };
   document.getElementById("btnAlarmTest").onclick=function(){
     if(window.N&&window.N.testAlarm) window.N.testAlarm();
     var st=document.getElementById("armState");
@@ -471,7 +477,8 @@ function refreshArm(){
   var rows=document.getElementById("warnRows");
   rows.innerHTML="";
   var n=0;
-  if(!p.notif){ rows.appendChild(warnRow("الإشعارات مقفولة للتطبيق — التنبيه مش هيبان في الشاشة.","افتح الإشعارات",function(){ if(window.N.askNotif) window.N.askNotif(); })); n++; }
+  if(!p.notif){ rows.appendChild(warnRow("الإشعارات مقفولة للتطبيق — التنبيه مش هيبان في الشاشة.","افتح الإشعارات",function(){ if(window.N.notifSettings) window.N.notifSettings(); else if(window.N.askNotif) window.N.askNotif(); })); n++; }
+  if(p.chanOff){ rows.appendChild(warnRow("قناة «الأذان» في إشعارات التطبيق مقفولة — شغّلها من إعدادات الإشعارات.","إعدادات الإشعارات",function(){ if(window.N.notifSettings) window.N.notifSettings(); })); n++; }
   if(!p.exact){ rows.appendChild(warnRow("المنبهات الدقيقة مقفولة — النظام ممكن يأخّر الأذان أو يمنعه.","افتح المنبهات الدقيقة",function(){ if(window.N.exactAlarmHelp) window.N.exactAlarmHelp(); })); n++; }
   if(!p.battery){ rows.appendChild(warnRow("التطبيق تحت تحسين البطارية — الموبايل ممكن يقفله ويقطع الأذان.","ظبط البطارية",function(){ if(window.N.batteryHelp) window.N.batteryHelp(); })); n++; }
   if(!p.adhan){ rows.appendChild(warnRow("مفتاح «الأذان في وقت الصلاة» مقفول — الأذان مش هيرنّ، بس هيجيلك إشعار.","",null)); n++; }
@@ -481,7 +488,15 @@ function refreshArm(){
     if(p.next>0){
       var mins=Math.max(0,Math.round((p.next-Date.now())/60000));
       var h=Math.floor(mins/60), m=mins%60;
-      st.textContent=(n?"فيه حاجة ناقصة — ":"تمام — ")+"الأذان الجاي "+p.nextName+" بعد "+(h?h+" س ":"")+m+" د";
+      var extra="";
+      if(p.lastFired>0){
+        var d=new Date(p.lastFired);
+        extra=" • آخر تنبيه اشتغل "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
+      }
+      if(p.remind===false) extra+=" • التذكير كل ثلث ساعة مقفول";
+      var at=new Date(p.next);
+      var hh=("0"+at.getHours()).slice(-2)+":"+("0"+at.getMinutes()).slice(-2);
+      st.textContent=(n?"فيه حاجة ناقصة — ":"تمام — ")+"الأذان الجاي "+p.nextName+" الساعة "+hh+" (بعد "+(h?h+" س ":"")+m+" د)"+extra;
       st.style.color=n?"#F0D08A":"#9FB8B0";
     } else {
       st.textContent="مفيش مواقيت متظبطة";
