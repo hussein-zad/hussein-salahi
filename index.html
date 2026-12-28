@@ -118,7 +118,7 @@
 
   <section class="card dlcard">
     <div style="font-size:14px;font-weight:700;text-align:center">التطبيق على الموبايل</div>
-    <a href="salahi-1.8.apk" download>نزّل التطبيق (APK)</a>
+    <a href="salahi-1.9.apk" download>نزّل التطبيق (APK)</a>
     <div class="n">الأذان والتنبيه كل ثلث ساعة بيشتغلوا في التطبيق بعد التثبيت.<br>الصفحة اللي أنت فيها بتحسب المواقيت بس.</div>
   </section>
 
@@ -177,10 +177,19 @@
     <div class="hint" id="qHint">—</div>
   </section>
 
+  <section class="card nativeOnly" id="warnCard" style="display:none;border-color:#7A5B1E">
+    <div class="qh"><div class="ttl" style="color:#F0D08A">محتاج تظبيط بسيط عشان الأذان يرنّ</div></div>
+    <div id="warnRows"></div>
+  </section>
+
   <section class="card">
     <div class="set">
       <div>المحافظة</div>
       <select id="gov"></select>
+    </div>
+    <div class="set nativeOnly">
+      <div>حالة التنبيه</div>
+      <div class="deg" id="armState" style="font-size:12px;text-align:left">—</div>
     </div>
     <div class="set nativeOnly">
       <div>الأذان في وقت الصلاة</div>
@@ -193,6 +202,7 @@
     <button class="btn nativeOnly" id="btnVoice">جرّب صوت التنبيه</button>
     <button class="btn nativeOnly" id="btnTest">جرّب صوت الأذان</button>
     <button class="btn nativeOnly" id="btnStop">إيقاف الصوت</button>
+    <button class="btn nativeOnly" id="btnAlarmTest">جرّب الأذان بعد دقيقة (تجربة كاملة)</button>
     <button class="btn nativeOnly" id="btnBattery">ظبط البطارية عشان التنبيهات تشتغل</button>
   </section>
 
@@ -416,6 +426,12 @@ function boot(){
   document.getElementById("btnBattery").onclick=function(){
     if(window.N&&window.N.batteryHelp) window.N.batteryHelp();
   };
+  document.getElementById("btnAlarmTest").onclick=function(){
+    if(window.N&&window.N.testAlarm) window.N.testAlarm();
+    var st=document.getElementById("armState");
+    if(st){ st.textContent="التجربة متظبطة — الأذان هيرنّ بعد دقيقة، اقفل التطبيق واستنى"; st.style.color="#F0D08A"; }
+  };
+  refreshArm();
   /* علامات البوصلة */
   var ticks=document.getElementById("ticks"), svg="";
   for(var a=0;a<360;a+=15){
@@ -430,8 +446,51 @@ function boot(){
   setInterval(tick,1000);
   setTimeout(function(){ var s=document.getElementById("splash"); if(s) s.className="hide"; }, 1700);
 }
+/* ---------- تحذير الصلاحيات وحالة التنبيه ---------- */
+function warnRow(text,label,fn){
+  var d=document.createElement("div");
+  d.className="set";
+  d.style.alignItems="flex-start";
+  var t=document.createElement("div");
+  t.textContent=text; t.style.fontSize="13px"; t.style.lineHeight="1.7";
+  d.appendChild(t);
+  if(label){
+    var b=document.createElement("button");
+    b.className="btn gold"; b.textContent=label;
+    b.style.width="auto"; b.style.marginTop="0"; b.style.padding="7px 12px";
+    b.style.fontSize="12px"; b.style.flex="0 0 auto";
+    b.onclick=fn;
+    d.appendChild(b);
+  }
+  return d;
+}
+function refreshArm(){
+  if(!(window.N&&window.N.problems)) return;
+  var p=null;
+  try{ p=JSON.parse(window.N.problems()); }catch(e){ return; }
+  var rows=document.getElementById("warnRows");
+  rows.innerHTML="";
+  var n=0;
+  if(!p.notif){ rows.appendChild(warnRow("الإشعارات مقفولة للتطبيق — التنبيه مش هيبان في الشاشة.","افتح الإشعارات",function(){ if(window.N.askNotif) window.N.askNotif(); })); n++; }
+  if(!p.exact){ rows.appendChild(warnRow("المنبهات الدقيقة مقفولة — النظام ممكن يأخّر الأذان أو يمنعه.","افتح المنبهات الدقيقة",function(){ if(window.N.exactAlarmHelp) window.N.exactAlarmHelp(); })); n++; }
+  if(!p.battery){ rows.appendChild(warnRow("التطبيق تحت تحسين البطارية — الموبايل ممكن يقفله ويقطع الأذان.","ظبط البطارية",function(){ if(window.N.batteryHelp) window.N.batteryHelp(); })); n++; }
+  if(!p.adhan){ rows.appendChild(warnRow("مفتاح «الأذان في وقت الصلاة» مقفول — الأذان مش هيرنّ، بس هيجيلك إشعار.","",null)); n++; }
+  document.getElementById("warnCard").style.display = n? "":"none";
+  var st=document.getElementById("armState");
+  if(st){
+    if(p.next>0){
+      var mins=Math.max(0,Math.round((p.next-Date.now())/60000));
+      var h=Math.floor(mins/60), m=mins%60;
+      st.textContent=(n?"فيه حاجة ناقصة — ":"تمام — ")+"الأذان الجاي "+p.nextName+" بعد "+(h?h+" س ":"")+m+" د";
+      st.style.color=n?"#F0D08A":"#9FB8B0";
+    } else {
+      st.textContent="مفيش مواقيت متظبطة";
+      st.style.color="#F0D08A";
+    }
+  }
+}
 window.onAz=function(deg){ azimuth=deg; render(); };
-window.onResume=function(){ render(); };
+window.onResume=function(){ render(); refreshArm(); };
 window.addEventListener("load",boot);
 </script>
 </body>
