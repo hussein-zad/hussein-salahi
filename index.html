@@ -119,7 +119,7 @@
   <section class="card dlcard">
     <div style="font-size:14px;font-weight:700;text-align:center">التطبيق على الموبايل</div>
     <a href="salahi-2.2-final.apk" download>نزّل التطبيق (APK)</a>
-    <div class="n">الأذان والتنبيه كل ثلث ساعة بيشتغلوا في التطبيق بعد التثبيت.<br>الصفحة اللي أنت فيها بتحسب المواقيت بس.</div>
+    <div class="n">الأذان والتنبيه بيشتغلوا في التطبيق بعد التثبيت.<br>الصفحة اللي أنت فيها بتحسب المواقيت بس.</div>
   </section>
 
   <section class="card me">
@@ -196,13 +196,27 @@
       <div class="sw on" id="swAdhan"><i></i></div>
     </div>
     <div class="set nativeOnly">
-      <div>تنبيه كل ثلث ساعة بالصوت</div>
+      <div>تنبيه بالصوت بكم باقي على الصلاة</div>
       <div class="sw on" id="swRemind"><i></i></div>
     </div>
+    <div class="set nativeOnly">
+      <div>التنبيه كل</div>
+      <select id="selEvery">
+        <option value="15">ربع ساعة</option>
+        <option value="20">ثلث ساعة</option>
+        <option value="30">نص ساعة</option>
+      </select>
+    </div>
+    <div class="hint nativeOnly" style="text-align:right;line-height:1.9;margin:2px 2px 8px">هيوصلك صوت وإشعار زي ده: «باقي 35 دقيقة على صلاة الظهر».<br>ولو باقي أقل من 10 دقايق: «قرب وقت صلاة الظهر — باقي 8 دقايق».<br>ولو الوقت دخل: «حان الآن وقت صلاة الظهر».</div>
+    <div class="set nativeOnly">
+      <div>صوت التنبيه بالليل</div>
+      <div class="sw on" id="swNight"><i></i></div>
+    </div>
+    <div class="hint nativeOnly" style="text-align:right;line-height:1.9;margin:2px 2px 8px">من بعد العشاء لحد الفجر. لو قافله، الإشعار هيفضل ييجي في ميعاده بس من غير صوت.</div>
     <button class="btn nativeOnly" id="btnVoice">جرّب صوت التنبيه</button>
-    <button class="btn nativeOnly" id="btnTest">جرّب صوت الأذان</button>
+    <button class="btn nativeOnly" id="btnTest">جرّب صوت الأذان دلوقتي</button>
     <button class="btn nativeOnly" id="btnStop">إيقاف الصوت</button>
-    <button class="btn nativeOnly" id="btnAlarmTest">جرّب الأذان بعد دقيقة (تجربة كاملة)</button>
+    <button class="btn nativeOnly" id="btnAlarmTest">جرّب الأذان بعد دقيقة</button>
     <button class="btn nativeOnly" id="btnBattery">استثني التطبيق من توفير البطارية</button>
     <div class="hint nativeOnly" style="margin-top:6px">توفير البطارية بيأجّل المنبهات أو بيمنعها — الاستثناء بيخلي الأذان يرنّ في وقته.</div>
     <button class="btn nativeOnly" id="btnAutostart">فعّل التشغيل التلقائي</button>
@@ -260,7 +274,7 @@ var GOVS = [
 var NAMES = ["الفجر","الشروق","الظهر","العصر","المغرب","العشاء"];
 var PRAYERS = [0,2,3,4,5];
 
-var state = { gov:"القاهرة", lat:30.0444, lon:31.2357, adhan:true, remind:true, compass:false, qibla:0, native:false };
+var state = { gov:"القاهرة", lat:30.0444, lon:31.2357, adhan:true, remind:true, remindEvery:15, nightVoice:true, compass:false, qibla:0, native:false };
 var todayEpochs = null, azimuth = null;
 
 /* ---------- حساب المواقيت (نفس معادلات NOAA) ---------- */
@@ -408,6 +422,14 @@ function boot(){
   loadGov();
   setSwitch(document.getElementById("swAdhan"),state.adhan);
   setSwitch(document.getElementById("swRemind"),state.remind);
+  var swNight=document.getElementById("swNight");
+  if(swNight){
+    setSwitch(swNight,state.nightVoice!==false);
+    swNight.onclick=function(){
+      state.nightVoice=!state.nightVoice; setSwitch(this,state.nightVoice);
+      if(window.N&&window.N.setNightVoice) window.N.setNightVoice(state.nightVoice);
+    };
+  }
   document.getElementById("swAdhan").onclick=function(){
     state.adhan=!state.adhan; setSwitch(this,state.adhan);
     if(window.N&&window.N.setAdhan) window.N.setAdhan(state.adhan);
@@ -416,6 +438,15 @@ function boot(){
     state.remind=!state.remind; setSwitch(this,state.remind);
     if(window.N&&window.N.setRemind) window.N.setRemind(state.remind);
   };
+  var selEvery=document.getElementById("selEvery");
+  if(selEvery){
+    selEvery.value=String(state.remindEvery||15);
+    selEvery.onchange=function(){
+      state.remindEvery=parseInt(this.value,10)||15;
+      if(window.N&&window.N.setRemindEvery) window.N.setRemindEvery(state.remindEvery);
+      refreshArm();
+    };
+  }
   document.getElementById("btnVoice").onclick=function(){
     if(window.N&&window.N.testVoice) window.N.testVoice();
   };
@@ -493,7 +524,7 @@ function refreshArm(){
         var d=new Date(p.lastFired);
         extra=" • آخر تنبيه اشتغل "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
       }
-      if(p.remind===false) extra+=" • التذكير كل ثلث ساعة مقفول";
+      if(p.remind===false) extra+=" • التذكير مقفول";
       if(p.diagAt>0){
         var names={alarm_fired:"المنبه رنّ",adhan_service_start:"الأذان بدأ",adhan_playing:"الأذان شغال",
                    adhan_done:"الأذان خلص",adhan_switch_off:"مفتاح الأذان مقفول",fgs_fallback:"تشغيل بديل",
